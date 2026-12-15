@@ -3,7 +3,7 @@
 .env.*
 !.env.example
 
-# Local database credentials
+# Local database configuration
 /backend/src/main/resources/application.properties
 
 # Java / Maven

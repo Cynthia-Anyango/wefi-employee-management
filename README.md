@@ -78,5 +78,6 @@ The planned REST API endpoints are:
 | DELETE | `/api/employees/{id}` | Delete an employee |
 
 ## Author
+Cynthia Anyango
 
 Developed as part of the WEFI Technical Assessment.
