@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import brand from './config/brand';
 import './App.css';
-import EmployeesPage from './pages/EmployeesPage';
+import EmployeesPage from './pages/EmployeePage';
 
 function App() {
   const [activePage, setActivePage] = useState('Dashboard');
