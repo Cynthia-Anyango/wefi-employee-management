@@ -1,29 +1,52 @@
 
-import { useEffect, useState } from 'react';
-import { getEmployees } from '../services/employeeService';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  getEmployees,
+  createEmployee,
+} from '../services/employeeService';
+import EmployeeForm from '../components/employees/EmployeeForm';
 
 function EmployeesPage() {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [showForm, setShowForm] = useState(false);
+  const [success, setSuccess] = useState('');
 
-  useEffect(() => {
-    const fetchEmployees = async () => {
-      try {
-        setLoading(true);
-        setError('');
+  const fetchEmployees = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError('');
 
-        const data = await getEmployees();
-        setEmployees(data);
-      } catch (err) {
-        setError(err.message || 'Unable to load employees.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchEmployees();
+      const data = await getEmployees();
+      setEmployees(data);
+    } catch (err) {
+      setError(err.message || 'Unable to load employees.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+ useEffect(() => {
+  const loadEmployees = async () => {
+    await fetchEmployees();
+  };
+
+  loadEmployees();
+}, [fetchEmployees]);
+
+  const handleCreateEmployee = async (employeeData) => {
+    try {
+      await createEmployee(employeeData);
+
+      setShowForm(false);
+      setSuccess('Employee added successfully.');
+
+      await fetchEmployees();
+    } catch (err) {
+  throw new Error('Unable to create employee.', { cause: err });
+}
+  };
 
   return (
     <section className="content-card">
@@ -32,21 +55,46 @@ function EmployeesPage() {
           <h3>Employee Directory</h3>
           <p>View and manage your organisation's employees.</p>
         </div>
+
+        {!showForm && (
+          <button
+            className="primary-button"
+            onClick={() => {
+              setSuccess('');
+              setShowForm(true);
+            }}
+          >
+            + Add Employee
+          </button>
+        )}
       </div>
 
-      {loading && (
+      {success && (
+        <div className="form-success">
+          {success}
+        </div>
+      )}
+
+      {showForm && (
+        <EmployeeForm
+          onSubmit={handleCreateEmployee}
+          onCancel={() => setShowForm(false)}
+        />
+      )}
+
+      {!showForm && loading && (
         <div className="directory-message">
           Loading employee records...
         </div>
       )}
 
-      {!loading && error && (
+      {!showForm && !loading && error && (
         <div className="directory-message error-message">
           {error}
         </div>
       )}
 
-      {!loading && !error && employees.length === 0 && (
+      {!showForm && !loading && !error && employees.length === 0 && (
         <div className="empty-state">
           <div className="empty-icon">♙</div>
           <h4>No employees found</h4>
@@ -57,7 +105,7 @@ function EmployeesPage() {
         </div>
       )}
 
-      {!loading && !error && employees.length > 0 && (
+      {!showForm && !loading && !error && employees.length > 0 && (
         <div className="table-container">
           <table className="employee-table">
             <thead>
@@ -85,7 +133,7 @@ function EmployeesPage() {
         </div>
       )}
 
-      {!loading && !error && employees.length > 0 && (
+      {!showForm && !loading && !error && employees.length > 0 && (
         <p className="employee-count">
           Showing {employees.length} employee(s)
         </p>
@@ -95,6 +143,7 @@ function EmployeesPage() {
 }
 
 export default EmployeesPage;
+
 
 // - Calls  existing getEmployees() API service.
 // - Retrieves employee records from Spring Boot.

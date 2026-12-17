@@ -144,3 +144,11 @@ function EmployeeForm({ onSubmit, onCancel }) {
 }
 
 export default EmployeeForm;
+
+// - Five employee input fields.
+// - Required-field validation.
+// - Email format validation through the browser.
+// - Maximum field lengths matching the database columns.
+// - Submission loading state.
+// - Error feedback.
+// - Cancel and Save Employee buttons.
