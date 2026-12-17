@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import brand from './config/brand';
 import './App.css';
+import EmployeesPage from './pages/EmployeesPage';
 
 function App() {
   const [activePage, setActivePage] = useState('Dashboard');
@@ -125,23 +126,27 @@ function App() {
                 </div>
               </section>
             </>
-          ) : (
-            <section className="content-card">
-              <div className="card-heading">
-                <div>
-                  <h3>Employee Directory</h3>
-                  <p>View and manage your organisation's employees.</p>
-                </div>
-              </div>
+          // ) : (
+          //   <section className="content-card">
+          //     <div className="card-heading">
+          //       <div>
+          //         <h3>Employee Directory</h3>
+          //         <p>View and manage your organisation's employees.</p>
+          //       </div>
+          //     </div>
 
-              <div className="empty-state">
-                <div className="empty-icon">♙</div>
-                <h4>Employee directory</h4>
-                <p>
-                  Employee records will appear here when the API is connected.
-                </p>
-              </div>
-            </section>
+          //     <div className="empty-state">
+          //       <div className="empty-icon">♙</div>
+          //       <h4>Employee directory</h4>
+          //       <p>
+          //         Employee records will appear here when the API is connected.
+          //       </p>
+          //     </div>
+          //   </section>
+          // )}
+
+         ) : (
+            <EmployeesPage />
           )}
 
           <footer className="page-footer">
