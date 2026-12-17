@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   getEmployees,
   createEmployee,
+  updateEmployee,
 } from '../services/employeeService';
 import EmployeeForm from '../components/employees/EmployeeForm';
 
@@ -11,6 +12,7 @@ function EmployeesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [success, setSuccess] = useState('');
 
   const fetchEmployees = useCallback(async () => {
@@ -27,13 +29,13 @@ function EmployeesPage() {
     }
   }, []);
 
- useEffect(() => {
-  const loadEmployees = async () => {
-    await fetchEmployees();
-  };
+  useEffect(() => {
+    const loadEmployees = async () => {
+      await fetchEmployees();
+    };
 
-  loadEmployees();
-}, [fetchEmployees]);
+    loadEmployees();
+  }, [fetchEmployees]);
 
   const handleCreateEmployee = async (employeeData) => {
     try {
@@ -44,8 +46,33 @@ function EmployeesPage() {
 
       await fetchEmployees();
     } catch (err) {
-  throw new Error('Unable to create employee.', { cause: err });
-}
+      throw new Error('Unable to create employee.', { cause: err });
+    }
+  };
+
+  const handleEditEmployee = async (employeeData) => {
+    try {
+      await updateEmployee(selectedEmployee.id, employeeData);
+
+      setShowForm(false);
+      setSelectedEmployee(null);
+      setSuccess('Employee updated successfully.');
+
+      await fetchEmployees();
+    } catch (err) {
+      throw new Error('Unable to update employee.', { cause: err });
+    }
+  };
+
+  const handleStartEdit = (employee) => {
+    setSuccess('');
+    setSelectedEmployee(employee);
+    setShowForm(true);
+  };
+
+  const handleCancelForm = () => {
+    setShowForm(false);
+    setSelectedEmployee(null);
   };
 
   return (
@@ -61,6 +88,7 @@ function EmployeesPage() {
             className="primary-button"
             onClick={() => {
               setSuccess('');
+              setSelectedEmployee(null);
               setShowForm(true);
             }}
           >
@@ -77,8 +105,13 @@ function EmployeesPage() {
 
       {showForm && (
         <EmployeeForm
-          onSubmit={handleCreateEmployee}
-          onCancel={() => setShowForm(false)}
+          employee={selectedEmployee}
+          onSubmit={
+            selectedEmployee
+              ? handleEditEmployee
+              : handleCreateEmployee
+          }
+          onCancel={handleCancelForm}
         />
       )}
 
@@ -115,6 +148,7 @@ function EmployeesPage() {
                 <th>Email</th>
                 <th>Department</th>
                 <th>Job Title</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
@@ -126,6 +160,15 @@ function EmployeesPage() {
                   <td>{employee.email}</td>
                   <td>{employee.department}</td>
                   <td>{employee.jobTitle}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => handleStartEdit(employee)}
+                    >
+                      Edit
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -143,11 +186,3 @@ function EmployeesPage() {
 }
 
 export default EmployeesPage;
-
-
-// - Calls  existing getEmployees() API service.
-// - Retrieves employee records from Spring Boot.
-// - Displays a loading message while waiting.
-// - Displays an error if the API request fails.
-// - Displays an empty state if the database has no employees.
-// - Displays a table when employee records are available.

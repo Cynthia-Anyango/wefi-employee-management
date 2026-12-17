@@ -1,17 +1,19 @@
 
 import { useState } from 'react';
 
-function EmployeeForm({ onSubmit, onCancel }) {
-  const [formData, setFormData] = useState({
-    employeeNumber: '',
-    fullName: '',
-    email: '',
-    department: '',
-    jobTitle: '',
-  });
+function EmployeeForm({ employee, onSubmit, onCancel }) {
+  const [formData, setFormData] = useState(() => ({
+    employeeNumber: employee?.employeeNumber || '',
+    fullName: employee?.fullName || '',
+    email: employee?.email || '',
+    department: employee?.department || '',
+    jobTitle: employee?.jobTitle || '',
+  }));
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  const isEditing = Boolean(employee);
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -39,8 +41,12 @@ function EmployeeForm({ onSubmit, onCancel }) {
   return (
     <form className="employee-form" onSubmit={handleSubmit}>
       <div className="form-heading">
-        <h3>Add New Employee</h3>
-        <p>Enter the employee's details below.</p>
+        <h3>{isEditing ? 'Edit Employee' : 'Add New Employee'}</h3>
+        <p>
+          {isEditing
+            ? 'Update the employee details below.'
+            : "Enter the employee's details below."}
+        </p>
       </div>
 
       {error && (
@@ -136,7 +142,11 @@ function EmployeeForm({ onSubmit, onCancel }) {
           className="primary-button"
           disabled={submitting}
         >
-          {submitting ? 'Saving...' : 'Save Employee'}
+          {submitting
+            ? 'Saving...'
+            : isEditing
+              ? 'Update Employee'
+              : 'Save Employee'}
         </button>
       </div>
     </form>
@@ -144,6 +154,8 @@ function EmployeeForm({ onSubmit, onCancel }) {
 }
 
 export default EmployeeForm;
+
+
 
 // - Five employee input fields.
 // - Required-field validation.
