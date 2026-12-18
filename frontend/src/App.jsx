@@ -1,16 +1,46 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import brand from './config/brand';
-import './App.css';
+import { getEmployees } from './services/employeeService';
 import EmployeesPage from './pages/EmployeePage';
+import './App.css';
 
 function App() {
   const [activePage, setActivePage] = useState('Dashboard');
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dashboardError, setDashboardError] = useState('');
 
   const navigation = [
     { name: 'Dashboard', icon: '▦' },
     { name: 'Employees', icon: '♙' },
   ];
+
+  useEffect(() => {
+    const loadDashboardData = async () => {
+      try {
+        setLoading(true);
+        setDashboardError('');
+
+        const data = await getEmployees();
+        setEmployees(data);
+      } catch (err) {
+        setDashboardError(
+          err.message || 'Unable to load dashboard data.'
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadDashboardData();
+  }, []);
+
+  const totalEmployees = employees.length;
+
+  const totalDepartments = new Set(
+    employees.map((employee) => employee.department.trim().toLowerCase())
+  ).size;
 
   return (
     <div className="app-layout">
@@ -67,10 +97,18 @@ function App() {
               <div className="welcome-section">
                 <div>
                   <h3>Welcome back, Administrator</h3>
-                  <p>Here's an overview of your employee management system.</p>
+                  <p>
+                    Here's an overview of your employee management system.
+                  </p>
                 </div>
                 <span className="date-label">OVERVIEW</span>
               </div>
+
+              {dashboardError && (
+                <div className="directory-message error-message">
+                  {dashboardError}
+                </div>
+              )}
 
               <div className="stats-grid">
                 <article className="stat-card">
@@ -78,7 +116,7 @@ function App() {
                     <span>Total Employees</span>
                     <span className="stat-icon">♙</span>
                   </div>
-                  <h3>—</h3>
+                  <h3>{loading ? '...' : totalEmployees}</h3>
                   <p>Employee records</p>
                 </article>
 
@@ -87,7 +125,7 @@ function App() {
                     <span>Departments</span>
                     <span className="stat-icon gold">▤</span>
                   </div>
-                  <h3>—</h3>
+                  <h3>{loading ? '...' : totalDepartments}</h3>
                   <p>Across the organisation</p>
                 </article>
 
@@ -118,34 +156,24 @@ function App() {
 
                 <div className="empty-state">
                   <div className="empty-icon">♙</div>
-                  <h4>Employee directory</h4>
+                  <h4>
+                    {loading
+                      ? 'Loading employee directory...'
+                      : totalEmployees === 0
+                        ? 'No employees found'
+                        : `${totalEmployees} employee(s) registered`}
+                  </h4>
                   <p>
-                    Your employee records will appear here once connected
-                    to the database.
+                    {loading
+                      ? 'Retrieving employee records from the database.'
+                      : totalEmployees === 0
+                        ? 'Add your first employee to get started.'
+                        : 'Your employee records are connected to the database.'}
                   </p>
                 </div>
               </section>
             </>
-          // ) : (
-          //   <section className="content-card">
-          //     <div className="card-heading">
-          //       <div>
-          //         <h3>Employee Directory</h3>
-          //         <p>View and manage your organisation's employees.</p>
-          //       </div>
-          //     </div>
-
-          //     <div className="empty-state">
-          //       <div className="empty-icon">♙</div>
-          //       <h4>Employee directory</h4>
-          //       <p>
-          //         Employee records will appear here when the API is connected.
-          //       </p>
-          //     </div>
-          //   </section>
-          // )}
-
-         ) : (
+          ) : (
             <EmployeesPage />
           )}
 
@@ -160,4 +188,3 @@ function App() {
 }
 
 export default App;
-
