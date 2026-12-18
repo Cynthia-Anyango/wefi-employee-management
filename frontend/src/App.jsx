@@ -17,24 +17,24 @@ function App() {
   ];
 
   useEffect(() => {
-    const loadDashboardData = async () => {
-      try {
-        setLoading(true);
-        setDashboardError('');
+  if (activePage !== 'Dashboard') return;
 
-        const data = await getEmployees();
-        setEmployees(data);
-      } catch (err) {
-        setDashboardError(
-          err.message || 'Unable to load dashboard data.'
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
+  const loadDashboardData = async () => {
+    try {
+      setLoading(true);
+      setDashboardError('');
 
-    loadDashboardData();
-  }, []);
+      const data = await getEmployees();
+      setEmployees(data);
+    } catch (err) {
+      setDashboardError(err.message || 'Unable to load dashboard data.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  loadDashboardData();
+}, [activePage]);
 
   const totalEmployees = employees.length;
 
