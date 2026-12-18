@@ -4,6 +4,7 @@ import {
   getEmployees,
   createEmployee,
   updateEmployee,
+  deleteEmployee,
 } from '../services/employeeService';
 import EmployeeForm from '../components/employees/EmployeeForm';
 
@@ -14,6 +15,7 @@ function EmployeesPage() {
   const [showForm, setShowForm] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [success, setSuccess] = useState('');
+  const [deletingId, setDeletingId] = useState(null);
 
   const fetchEmployees = useCallback(async () => {
     try {
@@ -75,6 +77,32 @@ function EmployeesPage() {
     setSelectedEmployee(null);
   };
 
+  const handleDeleteEmployee = async (employee) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete ${employee.fullName}?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      setDeletingId(employee.id);
+      setSuccess('');
+      setError('');
+
+      await deleteEmployee(employee.id);
+
+      setSuccess('Employee deleted successfully.');
+
+      await fetchEmployees();
+    } catch (err) {
+      setError(err.message || 'Unable to delete employee.');
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <section className="content-card">
       <div className="card-heading">
@@ -88,6 +116,7 @@ function EmployeesPage() {
             className="primary-button"
             onClick={() => {
               setSuccess('');
+              setError('');
               setSelectedEmployee(null);
               setShowForm(true);
             }}
@@ -161,13 +190,26 @@ function EmployeesPage() {
                   <td>{employee.department}</td>
                   <td>{employee.jobTitle}</td>
                   <td>
-                    <button
-                      type="button"
-                      className="secondary-button"
-                      onClick={() => handleStartEdit(employee)}
-                    >
-                      Edit
-                    </button>
+                    <div className="employee-actions">
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => handleStartEdit(employee)}
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type="button"
+                        className="delete-button"
+                        onClick={() => handleDeleteEmployee(employee)}
+                        disabled={deletingId === employee.id}
+                      >
+                        {deletingId === employee.id
+                          ? 'Deleting...'
+                          : 'Delete'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
