@@ -621,3 +621,39 @@
     width: 100%;
   }
 }
+
+/* Employee Actions */
+
+.employee-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.delete-button {
+  background: #fff;
+  color: var(--color-danger);
+  border: 1px solid #f0caca;
+  border-radius: 7px;
+  padding: 11px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.delete-button:hover {
+  background: #fff1f1;
+  border-color: var(--color-danger);
+}
+
+.delete-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .employee-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
